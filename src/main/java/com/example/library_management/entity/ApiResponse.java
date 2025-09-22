@@ -10,12 +10,13 @@ import lombok.Data;
 @Builder
 public class ApiResponse<T> {
 
-    private boolean success;
     private T content;
     private String message;
+    private boolean Success;
 
     public static <T> ResponseEntity<ApiResponse<T>> buildResponse(T content) {
         return buildResponse(content, null, HttpStatus.OK);
+
     }
 
     public static <T> ResponseEntity<ApiResponse<T>> buildResponse(T content, HttpStatus status) {
@@ -23,15 +24,19 @@ public class ApiResponse<T> {
     }
 
     public static <T> ResponseEntity<ApiResponse<T>> buildResponse(T content, String message, HttpStatus status) {
-        ApiResponse<T> body = ApiResponse.<T>builder().success(status.is2xxSuccessful()).content(content)
-                .message(message).build();
-        return ResponseEntity.status(status).body(body);
+        return ResponseEntity.status(status)
+                .body(
+                        ApiResponse.<T>builder()
+                                .Success(status.is2xxSuccessful())
+                                .content(content)
+                                .message(message)
+                                .build());
     }
 
     public static <T> ResponseEntity<ApiResponse<T>> buildError(String message, HttpStatus status) {
         return ResponseEntity.status(status)
                 .body(ApiResponse.<T>builder()
-                        .success(false)
+                        .Success(false)
                         .content(null)
                         .message(message)
                         .build());
@@ -39,10 +44,9 @@ public class ApiResponse<T> {
 
     public static <T> ApiResponse<T> buildError(String message) {
         return ApiResponse.<T>builder()
-                .success(false)
+                .Success(false)
                 .content(null)
                 .message(message)
                 .build();
     }
-
 }
