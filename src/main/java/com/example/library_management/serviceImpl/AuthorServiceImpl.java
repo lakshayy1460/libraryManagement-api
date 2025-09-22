@@ -6,6 +6,9 @@ import java.util.Optional;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.example.library_management.entity.Author;
@@ -22,8 +25,18 @@ public class AuthorServiceImpl implements AuthorService {
     @Autowired
     ModelMapper modelMapper;
 
-    public List<Author> getAllAuthors() {
-        return authorRepository.findAll();
+    public List<Author> getAllAuthors(int page, int limit, String sortBy, int sortDirection) {
+
+        Sort sort = Sort.unsorted();
+        if (!sortBy.equals("")) {
+            Sort.Direction direction = sortDirection == 1 ? Sort.Direction.ASC
+                    : sortDirection == -1 ? Sort.Direction.DESC : null;
+
+            sort = direction == null ? Sort.unsorted() : Sort.by(direction, sortBy);
+        }
+        Pageable pageable = PageRequest.of(page - 1, limit, sort);
+
+        return authorRepository.findAll(pageable).getContent();
     }
 
     public Optional<Author> getAuthorById(String id) {

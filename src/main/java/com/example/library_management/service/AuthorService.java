@@ -8,7 +8,7 @@ import com.example.library_management.input.AuthorInput;
 
 public interface AuthorService {
 
-    public List<Author> getAllAuthors();
+    public List<Author> getAllAuthors(int page, int limit, String sortBy, int sortDirection);
 
     public Optional<Author> getAuthorById(String id);
 

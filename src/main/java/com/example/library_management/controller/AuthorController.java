@@ -13,12 +13,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.library_management.entity.ApiResponse;
 import com.example.library_management.entity.Author;
 import com.example.library_management.input.AuthorInput;
 import com.example.library_management.service.AuthorService;
+import com.example.library_management.utils.ErrorMessageConstants;
 
 @RestController
 @RequestMapping("/api/authors")
@@ -28,8 +30,26 @@ public class AuthorController {
     AuthorService authorService;
 
     @GetMapping("")
-    public ResponseEntity<ApiResponse<List<Author>>> getAllAuthors() {
-        return ApiResponse.buildResponse(authorService.getAllAuthors());
+    public ResponseEntity<ApiResponse<List<Author>>> getAllAuthors(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int limit,
+            @RequestParam(defaultValue = "", required = false) String sortBy,
+            @RequestParam(defaultValue = "1") int sortDirection) {
+
+        if (limit < 0) {
+            return ApiResponse.buildError(ErrorMessageConstants.INVALID_LIMIT, HttpStatus.BAD_REQUEST);
+        }
+
+        List<String> validSortFields = List.of("name");
+        if (sortBy != null && !sortBy.isEmpty() && !validSortFields.contains(sortBy)) {
+            return ApiResponse.buildError("Invalid Sort Field.", HttpStatus.BAD_REQUEST);
+        }
+
+        if (sortDirection != 1 && sortDirection != -1) {
+            return ApiResponse.buildError(ErrorMessageConstants.INVALID_SORT_DIRECTION, HttpStatus.BAD_REQUEST);
+        }
+
+        return ApiResponse.buildResponse(authorService.getAllAuthors(page, limit, sortBy, sortDirection));
     }
 
     @GetMapping("/{id}")
