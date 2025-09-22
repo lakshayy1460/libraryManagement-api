@@ -16,7 +16,6 @@ public class ApiResponse<T> {
 
     public static <T> ResponseEntity<ApiResponse<T>> buildResponse(T content) {
         return buildResponse(content, null, HttpStatus.OK);
-
     }
 
     public static <T> ResponseEntity<ApiResponse<T>> buildResponse(T content, HttpStatus status) {
