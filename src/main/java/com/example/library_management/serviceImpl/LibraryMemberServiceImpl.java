@@ -80,8 +80,6 @@ public class LibraryMemberServiceImpl implements LibraryMemberService {
             libraryMemberRepository.save(memberFromDB);
             return true;
         }
-
         return false;
     }
-
 }
